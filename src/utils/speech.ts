@@ -12,6 +12,7 @@ export function formatSpeechRate(rate: SpeechRate): string {
 }
 
 let cachedZhVoice: SpeechSynthesisVoice | null = null;
+let activeAudio: HTMLAudioElement | null = null;
 
 function isSpeechSupported(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window;
@@ -25,10 +26,15 @@ function pickChineseVoice(): SpeechSynthesisVoice | null {
   const zhCNVoices = voices.filter(
     (v) => v.lang.toLowerCase() === 'zh-cn' || v.lang.toLowerCase() === 'zh_cn'
   );
+  const allZhVoices = voices.filter((v) => v.lang.toLowerCase().startsWith('zh'));
+
+  // Priority 1: Google Mandarin voice ("chị Google")
   cachedZhVoice =
-    zhCNVoices.find((v) => /xiaoxiao|yunxi|natural|google|ting-ting|tingting/i.test(v.name)) ||
+    zhCNVoices.find((v) => /google/i.test(v.name)) ||
+    allZhVoices.find((v) => /google/i.test(v.name)) ||
+    zhCNVoices.find((v) => /xiaoxiao|ting-ting|tingting|huihui|yaoyao|female/i.test(v.name)) ||
     zhCNVoices[0] ||
-    voices.find((v) => v.lang.toLowerCase().startsWith('zh')) ||
+    allZhVoices[0] ||
     null;
 
   return cachedZhVoice;
@@ -41,19 +47,18 @@ if (isSpeechSupported()) {
   };
 }
 
-export function speakChinese(
-  text: string,
-  rate: number = 1.0,
+function speakWithSynthesis(
+  cleaned: string,
+  rate: number,
   onStart?: () => void,
   onEnd?: () => void
 ): void {
-  if (!isSpeechSupported()) return;
-
-  const cleaned = text.replace(/\.{2,}|…/g, '，').trim();
-  if (!cleaned) return;
+  if (!isSpeechSupported()) {
+    onEnd?.();
+    return;
+  }
 
   window.speechSynthesis.cancel();
-
   const utterance = new SpeechSynthesisUtterance(cleaned);
   utterance.lang = 'zh-CN';
   utterance.rate = rate;
@@ -67,4 +72,69 @@ export function speakChinese(
   utterance.onerror = () => onEnd?.();
 
   window.speechSynthesis.speak(utterance);
+}
+
+export function speakChinese(
+  text: string,
+  rate: number = 1.0,
+  onStart?: () => void,
+  onEnd?: () => void
+): void {
+  const cleaned = text.replace(/\.{2,}|…/g, '，').trim();
+  if (!cleaned) return;
+
+  // Stop any currently playing audio or synthesis
+  if (activeAudio) {
+    activeAudio.pause();
+    activeAudio.src = '';
+    activeAudio = null;
+  }
+  if (isSpeechSupported()) {
+    window.speechSynthesis.cancel();
+  }
+
+  // If browser already has native Google Mandarin voice, use it directly
+  const voice = cachedZhVoice || pickChineseVoice();
+  if (voice && /google/i.test(voice.name)) {
+    speakWithSynthesis(cleaned, rate, onStart, onEnd);
+    return;
+  }
+
+  // Otherwise use Google Translate TTS ("chị Google") with Web Speech fallback
+  try {
+    const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=zh-CN&client=tw-ob&q=${encodeURIComponent(
+      cleaned
+    )}`;
+    const audio = new Audio(url);
+    audio.playbackRate = rate;
+    activeAudio = audio;
+
+    let started = false;
+    audio.onplay = () => {
+      started = true;
+      onStart?.();
+    };
+    audio.onended = () => {
+      if (activeAudio === audio) activeAudio = null;
+      onEnd?.();
+    };
+    audio.onerror = () => {
+      if (activeAudio === audio) activeAudio = null;
+      if (!started) {
+        speakWithSynthesis(cleaned, rate, onStart, onEnd);
+      } else {
+        onEnd?.();
+      }
+    };
+
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        if (activeAudio === audio) activeAudio = null;
+        speakWithSynthesis(cleaned, rate, onStart, onEnd);
+      });
+    }
+  } catch {
+    speakWithSynthesis(cleaned, rate, onStart, onEnd);
+  }
 }
