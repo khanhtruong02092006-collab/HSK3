@@ -19,6 +19,7 @@ import { ToneHanzi, TonePinyin } from './ToneText';
 
 interface FlashcardsProps {
   words: VocabItem[];
+  scopeKey: string;
   scopeLabel: string;
   masteredSet: Set<string>;
   starredSet: Set<string>;
@@ -30,6 +31,7 @@ interface FlashcardsProps {
 
 export const Flashcards: React.FC<FlashcardsProps> = ({
   words,
+  scopeKey,
   scopeLabel,
   masteredSet,
   starredSet,
@@ -46,7 +48,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
   const [requeuedCount, setRequeuedCount] = useState(0);
   const [completed, setCompleted] = useState(false);
 
-  // Reset session when scope/words change
+  // Reset session only when study scope changes
   useEffect(() => {
     setQueue(words);
     setIndex(0);
@@ -54,7 +56,8 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
     setKnownInSession(new Set());
     setRequeuedCount(0);
     setCompleted(false);
-  }, [words]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scopeKey]);
 
   const current = queue[index];
 

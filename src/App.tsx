@@ -62,6 +62,7 @@ export function App() {
   );
 
   const scopeLabel = useMemo(() => formatScopeLabel(studyScope), [studyScope]);
+  const scopeKey = useMemo(() => JSON.stringify(studyScope), [studyScope]);
 
   const handleToggleLesson = useCallback((lesson: number) => {
     setSelectedLessons((prev) => {
@@ -154,6 +155,7 @@ export function App() {
         {mode === 'flashcard' && (
           <Flashcards
             words={activeWords}
+            scopeKey={scopeKey}
             scopeLabel={scopeLabel}
             masteredSet={masteredSet}
             starredSet={starredSet}
@@ -167,6 +169,7 @@ export function App() {
         {mode === 'quiz' && (
           <QuizMode
             words={activeWords}
+            scopeKey={scopeKey}
             scopeLabel={scopeLabel}
             settings={settings}
             onMarkWeak={markWordWeak}
@@ -185,6 +188,7 @@ export function App() {
         {mode === 'typing' && (
           <TypingPractice
             words={activeWords}
+            scopeKey={scopeKey}
             scopeLabel={scopeLabel}
             settings={settings}
             onMarkWeak={markWordWeak}

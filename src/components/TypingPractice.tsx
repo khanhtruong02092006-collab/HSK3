@@ -18,6 +18,7 @@ import { ToneHanzi, TonePinyin } from './ToneText';
 
 interface TypingPracticeProps {
   words: VocabItem[];
+  scopeKey: string;
   scopeLabel: string;
   settings: AppSettings;
   onMarkWeak: (id: string) => void;
@@ -25,6 +26,7 @@ interface TypingPracticeProps {
 
 export const TypingPractice: React.FC<TypingPracticeProps> = ({
   words,
+  scopeKey,
   scopeLabel,
   settings,
   onMarkWeak,
@@ -54,7 +56,8 @@ export const TypingPractice: React.FC<TypingPracticeProps> = ({
     setCorrectCount(0);
     setWrongItems([]);
     setFinished(false);
-  }, [words]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scopeKey]);
 
   useEffect(() => {
     if (!finished && !result.checked) {

@@ -20,6 +20,7 @@ import { ToneHanzi, TonePinyin } from './ToneText';
 
 interface QuizModeProps {
   words: VocabItem[];
+  scopeKey: string;
   scopeLabel: string;
   settings: AppSettings;
   onMarkWeak: (id: string) => void;
@@ -97,6 +98,7 @@ const QUIZ_TYPES: {
 
 export const QuizMode: React.FC<QuizModeProps> = ({
   words,
+  scopeKey,
   scopeLabel,
   settings,
   onMarkWeak,
@@ -112,10 +114,10 @@ export const QuizMode: React.FC<QuizModeProps> = ({
   const [score, setScore] = useState(0);
   const [wrongItems, setWrongItems] = useState<VocabItem[]>([]);
 
-  // Reset to setup when scope changes
+  // Reset to setup only when the selected study scope changes
   useEffect(() => {
     setPhase('setup');
-  }, [words]);
+  }, [scopeKey]);
 
   const startQuiz = useCallback(
     (customPool?: VocabItem[]) => {
