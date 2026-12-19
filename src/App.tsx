@@ -145,6 +145,9 @@ export function App() {
             settings={settings}
             onToggleMastered={toggleMastered}
             onToggleStarred={toggleStarred}
+            onShowAllLessons={() =>
+              handleSetSelectedLessons(Array.from({ length: 20 }, (_, i) => i + 1))
+            }
           />
         )}
 

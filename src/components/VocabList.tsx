@@ -22,6 +22,7 @@ interface VocabListProps {
   settings: AppSettings;
   onToggleMastered: (id: string) => void;
   onToggleStarred: (id: string) => void;
+  onShowAllLessons?: () => void;
 }
 
 type FilterType = 'all' | 'unmastered' | 'mastered' | 'starred';
@@ -34,6 +35,7 @@ export const VocabList: React.FC<VocabListProps> = ({
   settings,
   onToggleMastered,
   onToggleStarred,
+  onShowAllLessons,
 }) => {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<FilterType>('all');
@@ -103,11 +105,26 @@ export const VocabList: React.FC<VocabListProps> = ({
       <div className="rounded-2xl border border-orange-100 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-lg font-bold text-slate-900 dark:text-white">
-              Danh sách từ vựng — {scopeLabel}
-            </h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-lg font-bold text-slate-900 dark:text-white">
+                Danh sách từ vựng — {scopeLabel}
+              </h1>
+              {onShowAllLessons && scopeLabel !== 'Tất cả 20 bài' && (
+                <button
+                  onClick={onShowAllLessons}
+                  className="rounded-lg bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orange-700 hover:bg-orange-100 dark:bg-orange-500/15 dark:text-orange-300"
+                >
+                  Xem tất cả 20 bài
+                </button>
+              )}
+            </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Hiển thị {filtered.length} / {words.length} từ · Đã thuộc {counts.mastered}/{words.length}
+              {masteredSet.size > counts.mastered && (
+                <span className="text-orange-600 dark:text-orange-400">
+                  {' '}(Tổng toàn bộ: {masteredSet.size} từ đã thuộc)
+                </span>
+              )}
             </p>
           </div>
 
@@ -192,13 +209,25 @@ export const VocabList: React.FC<VocabListProps> = ({
 
       {/* Empty state */}
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white/60 py-14 text-center dark:border-slate-700 dark:bg-slate-900/60">
+        <div className="rounded-2xl border border-dashed border-orange-200 bg-white/80 py-14 px-4 text-center dark:border-slate-700 dark:bg-slate-900/60">
           <p className="text-base font-semibold text-slate-700 dark:text-slate-300">
-            Không tìm thấy từ vựng phù hợp
+            {filter === 'mastered' && masteredSet.size > 0 && counts.mastered === 0
+              ? `Phạm vi "${scopeLabel}" chỉ gồm các từ chưa thuộc.`
+              : 'Không tìm thấy từ vựng phù hợp'}
           </p>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Thử đổi bộ lọc hoặc xóa từ khóa tìm kiếm.
+            {filter === 'mastered' && masteredSet.size > 0 && counts.mastered === 0
+              ? `Bạn đã thuộc ${masteredSet.size} từ ở toàn bộ HSK 3. Bấm nút bên dưới để xem tất cả.`
+              : 'Thử đổi bộ lọc hoặc xóa từ khóa tìm kiếm.'}
           </p>
+          {filter === 'mastered' && masteredSet.size > 0 && counts.mastered === 0 && onShowAllLessons && (
+            <button
+              onClick={onShowAllLessons}
+              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-orange-500 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-orange-600"
+            >
+              Xem tất cả 20 bài ({masteredSet.size} từ đã thuộc)
+            </button>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
