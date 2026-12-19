@@ -525,6 +525,42 @@ export const QuizMode: React.FC<QuizModeProps> = ({
         )}
       </div>
 
+      {/* Feedback Banner & Next Button (visible immediately above options on mobile & desktop) */}
+      {isAnswered && (
+        <div
+          className={`flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border p-4 ${
+            isCorrectAnswer
+              ? 'border-emerald-200 bg-emerald-50/90 dark:border-emerald-500/30 dark:bg-emerald-500/10'
+              : 'border-rose-200 bg-rose-50/90 dark:border-rose-500/30 dark:bg-rose-500/10'
+          }`}
+        >
+          <div className="space-y-0.5 text-sm">
+            <p
+              className={`font-bold ${
+                isCorrectAnswer
+                  ? 'text-emerald-700 dark:text-emerald-300'
+                  : 'text-rose-700 dark:text-rose-300'
+              }`}
+            >
+              {isCorrectAnswer ? 'Chính xác!' : 'Chưa đúng rồi!'} —{' '}
+              <span className="font-hanzi">{currentQuestion.target.hanzi}</span> (
+              {currentQuestion.target.pinyin}): {currentQuestion.target.meaning}
+            </p>
+            <p className="font-hanzi text-xs text-slate-600 dark:text-slate-300">
+              VD: {currentQuestion.target.example} ({currentQuestion.target.exampleMeaning})
+            </p>
+          </div>
+
+          <button
+            onClick={handleNext}
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-orange-500 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-orange-600"
+          >
+            {currentIdx + 1 >= questions.length ? 'Xem kết quả' : 'Câu tiếp theo'}
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
       {/* Options Grid */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {currentQuestion.options.map((opt, idx) => {
@@ -593,42 +629,6 @@ export const QuizMode: React.FC<QuizModeProps> = ({
           );
         })}
       </div>
-
-      {/* Feedback Banner & Next Button */}
-      {isAnswered && (
-        <div
-          className={`flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border p-4 ${
-            isCorrectAnswer
-              ? 'border-emerald-200 bg-emerald-50/80 dark:border-emerald-500/30 dark:bg-emerald-500/10'
-              : 'border-rose-200 bg-rose-50/80 dark:border-rose-500/30 dark:bg-rose-500/10'
-          }`}
-        >
-          <div className="space-y-0.5 text-sm">
-            <p
-              className={`font-bold ${
-                isCorrectAnswer
-                  ? 'text-emerald-700 dark:text-emerald-300'
-                  : 'text-rose-700 dark:text-rose-300'
-              }`}
-            >
-              {isCorrectAnswer ? 'Chính xác!' : 'Chưa đúng rồi!'} —{' '}
-              <span className="font-hanzi">{currentQuestion.target.hanzi}</span> (
-              {currentQuestion.target.pinyin}): {currentQuestion.target.meaning}
-            </p>
-            <p className="font-hanzi text-xs text-slate-600 dark:text-slate-300">
-              VD: {currentQuestion.target.example} ({currentQuestion.target.exampleMeaning})
-            </p>
-          </div>
-
-          <button
-            onClick={handleNext}
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-bold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
-          >
-            {currentIdx + 1 >= questions.length ? 'Xem kết quả' : 'Câu tiếp theo'}
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
-      )}
     </div>
   );
 };
