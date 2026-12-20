@@ -30,7 +30,7 @@ export interface QuizRecord {
 
 export type QuizQuestionType = 'hanzi-to-meaning' | 'meaning-to-hanzi' | 'audio-to-hanzi';
 
-export type StudyMode = 'overview' | 'list' | 'flashcard' | 'quiz' | 'typing';
+export type StudyMode = 'overview' | 'list' | 'flashcard' | 'quiz' | 'typing' | 'writing';
 
 export type StudyScope =
   | { type: 'lessons'; lessons: number[] }

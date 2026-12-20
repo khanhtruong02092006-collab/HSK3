@@ -9,6 +9,7 @@ import {
   LayoutGrid,
   Moon,
   Palette,
+  PenTool,
   Settings,
   Sun,
 } from 'lucide-react';
@@ -34,6 +35,7 @@ const NAV_ITEMS: { id: StudyMode; label: string; shortLabel: string; icon: React
   { id: 'flashcard', label: 'Flashcard', shortLabel: 'Thẻ nhớ', icon: Layers },
   { id: 'quiz', label: 'Trắc nghiệm', shortLabel: 'Quiz', icon: CheckSquare },
   { id: 'typing', label: 'Luyện gõ', shortLabel: 'Luyện gõ', icon: Keyboard },
+  { id: 'writing', label: 'Luyện viết', shortLabel: 'Viết', icon: PenTool },
 ];
 
 export const Header: React.FC<HeaderProps> = ({

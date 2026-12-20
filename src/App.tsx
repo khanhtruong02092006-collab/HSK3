@@ -6,6 +6,7 @@ import { QuizMode } from './components/QuizMode';
 import { SettingsModal } from './components/SettingsModal';
 import { TypingPractice } from './components/TypingPractice';
 import { VocabList } from './components/VocabList';
+import { WritingFocusHub } from './components/writing/WritingFocusHub';
 import { useAppState } from './hooks/useAppState';
 import { StudyMode, StudyScope } from './types/vocab';
 import { SPEECH_RATES } from './utils/speech';
@@ -51,7 +52,7 @@ export function App() {
     resolveScopeWords,
   } = useAppState();
 
-  const [mode, setMode] = useState<StudyMode>('overview');
+  const [mode, setMode] = useState<StudyMode>('writing');
   const [selectedLessons, setSelectedLessons] = useState<number[]>([1]);
   const [studyScope, setStudyScope] = useState<StudyScope>({ type: 'lessons', lessons: [1] });
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -194,6 +195,8 @@ export function App() {
             onMarkWeak={markWordWeak}
           />
         )}
+
+        {mode === 'writing' && <WritingFocusHub settings={settings} />}
       </main>
 
       <SettingsModal
