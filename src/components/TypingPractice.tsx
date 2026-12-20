@@ -42,10 +42,12 @@ export const TypingPractice: React.FC<TypingPracticeProps> = ({
   }>({ checked: false, correct: false, matchedBy: null });
 
   const [correctCount, setCorrectCount] = useState(0);
+  const [wrongCount, setWrongCount] = useState(0);
   const [wrongItems, setWrongItems] = useState<VocabItem[]>([]);
   const [finished, setFinished] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const checkedAtRef = useRef<number>(0);
 
   useEffect(() => {
     setQueue(shuffleArray(words));
@@ -54,6 +56,7 @@ export const TypingPractice: React.FC<TypingPracticeProps> = ({
     setHintLevel(0);
     setResult({ checked: false, correct: false, matchedBy: null });
     setCorrectCount(0);
+    setWrongCount(0);
     setWrongItems([]);
     setFinished(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -75,6 +78,7 @@ export const TypingPractice: React.FC<TypingPracticeProps> = ({
     setHintLevel(0);
     setResult({ checked: false, correct: false, matchedBy: null });
     setCorrectCount(0);
+    setWrongCount(0);
     setWrongItems([]);
     setFinished(false);
   };
@@ -84,17 +88,21 @@ export const TypingPractice: React.FC<TypingPracticeProps> = ({
     if (!current) return;
 
     if (result.checked) {
+      if (Date.now() - checkedAtRef.current < 300) return;
       handleNext();
       return;
     }
 
     const match = matchTypingAnswer(input, current);
+    checkedAtRef.current = Date.now();
+    inputRef.current?.blur();
     setResult({ checked: true, correct: match.correct, matchedBy: match.matchedBy });
     speakChinese(current.hanzi, settings.speechRate);
 
     if (match.correct) {
       setCorrectCount((c) => c + 1);
     } else {
+      setWrongCount((c) => c + 1);
       setWrongItems((prev) =>
         prev.some((w) => w.id === current.id) ? prev : [...prev, current]
       );
@@ -115,7 +123,10 @@ export const TypingPractice: React.FC<TypingPracticeProps> = ({
 
   const handleSkip = () => {
     if (!current || result.checked) return;
+    checkedAtRef.current = Date.now();
+    inputRef.current?.blur();
     setResult({ checked: true, correct: false, matchedBy: null });
+    setWrongCount((c) => c + 1);
     setWrongItems((prev) =>
       prev.some((w) => w.id === current.id) ? prev : [...prev, current]
     );
@@ -198,6 +209,9 @@ export const TypingPractice: React.FC<TypingPracticeProps> = ({
           </span>
           <span className="text-emerald-600 dark:text-emerald-400">
             Đúng: {correctCount}
+          </span>
+          <span className="text-rose-600 dark:text-rose-400">
+            Sai: {wrongCount}
           </span>
           <button
             onClick={() => handleRestart()}
@@ -313,10 +327,10 @@ export const TypingPractice: React.FC<TypingPracticeProps> = ({
           ) : (
             <div className="space-y-4 pt-2">
               <div
-                className={`rounded-2xl border p-4 ${
+                className={`rounded-2xl border-2 p-4 ${
                   result.correct
-                    ? 'border-emerald-200 bg-emerald-50/70 dark:border-emerald-500/30 dark:bg-emerald-500/10'
-                    : 'border-rose-200 bg-rose-50/70 dark:border-rose-500/30 dark:bg-rose-500/10'
+                    ? 'border-emerald-300 bg-emerald-50/80 dark:border-emerald-500/40 dark:bg-emerald-500/10'
+                    : 'border-rose-400 bg-rose-50/90 dark:border-rose-500/50 dark:bg-rose-500/15'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -340,8 +354,15 @@ export const TypingPractice: React.FC<TypingPracticeProps> = ({
                             : result.matchedBy === 'pinyin-tone'
                             ? 'Chính xác hoàn hảo cả thanh điệu!'
                             : 'Chính xác Pinyin!'
-                          : 'Chưa chính xác! Đáp án đúng là:'}
+                          : 'Sai rồi! Đáp án đúng là:'}
                       </p>
+
+                      {!result.correct && input.trim() && (
+                        <p className="mt-1 text-xs text-rose-600 dark:text-rose-300">
+                          Bạn đã nhập:{' '}
+                          <span className="line-through font-semibold">{input.trim()}</span>
+                        </p>
+                      )}
 
                       <div className="mt-2 flex flex-wrap items-baseline gap-2.5">
                         <ToneHanzi
@@ -368,7 +389,7 @@ export const TypingPractice: React.FC<TypingPracticeProps> = ({
                   <button
                     type="button"
                     onClick={() => speakChinese(current.hanzi, settings.speechRate)}
-                    className="rounded-xl bg-white/80 p-2 text-rose-600 shadow-sm hover:bg-white dark:bg-slate-800 dark:text-rose-400"
+                    className="rounded-xl bg-white/80 p-2 text-orange-600 shadow-sm hover:bg-white dark:bg-slate-800 dark:text-orange-400"
                   >
                     <Volume2 className="h-4 w-4" />
                   </button>
@@ -377,8 +398,7 @@ export const TypingPractice: React.FC<TypingPracticeProps> = ({
 
               <button
                 type="submit"
-                autoFocus
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 py-3 text-sm font-bold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-orange-500 py-3 text-sm font-bold text-white shadow-sm hover:bg-orange-600"
               >
                 {idx + 1 >= queue.length ? 'Xem tổng kết' : 'Từ tiếp theo (Enter)'}
                 <ArrowRight className="h-4 w-4" />
